@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS SAA-C03 · Guia por Serviço</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Spline+Sans+Mono:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0a0e0f;
+    --paper:#f4f1ea;
+    --paper-2:#ece7db;
+    --orange:#ff6a1a;
+    --orange-deep:#e0530a;
+    --teal:#1a8a7a;
+    --teal-deep:#0f5d52;
+    --violet:#5b3fd6;
+    --rose:#d6385b;
+    --gold:#c79a2b;
+    --line:#0a0e0f;
+    --grid:rgba(10,14,15,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Archivo',sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    background-image:
+      linear-gradient(var(--grid) 1px,transparent 1px),
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:32px 32px;
+  }
+
+  /* ---------- LAYOUT ---------- */
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px;}
+
+  /* ---------- HEADER ---------- */
+  header.hero{
+    border-bottom:3px solid var(--ink);
+    background:var(--ink);
+    color:var(--paper);
+    position:relative;
+    overflow:hidden;
+  }
+  header.hero::before{
+    content:"";position:absolute;inset:0;
+    background:
+      radial-gradient(circle at 85% 20%,rgba(255,106,26,.25),transparent 45%),
+      radial-gradient(circle at 10% 90%,rgba(26,138,122,.22),transparent 40%);
+    pointer-events:none;
+  }
+  .hero-inner{
+    max-width:1180px;margin:0 auto;padding:54px 20px 46px;
+    position:relative;z-index:2;
+  }
+  .kicker{
+    font-family:'Spline Sans Mono',monospace;
+    font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;
+    color:var(--orange);font-weight:600;
+    display:flex;align-items:center;gap:12px;
+  }
+  .kicker::after{content:"";height:1px;flex:1;background:rgba(244,241,234,.25);}
+  header h1{
+    font-family:'Fraunces',serif;
+    font-weight:900;
+    font-size:clamp(2.6rem,7vw,5.4rem);
+    line-height:.94;letter-spacing:-.02em;
+    margin:18px 0 6px;
+  }
+  header h1 em{font-style:italic;color:var(--orange);}
+  .sub{
+    max-width:680px;font-size:1.05rem;color:rgba(244,241,234,.82);
+    margin-top:14px;
+  }
+  .hero-meta{
+    display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;
+    font-family:'Spline Sans Mono',monospace;font-size:.74rem;
+  }
+  .hero-meta span{
+    border:1px solid rgba(244,241,234,.3);
+    padding:6px 12px;border-radius:2px;
+    letter-spacing:.04em;
+  }
+  .hero-meta span b{color:var(--orange);}
+
+  /* ---------- DOMAIN BAR ---------- */
+  .domains{
+    background:var(--paper-2);
+    border-bottom:3px solid var(--ink);
+  }
+  .domains-inner{
+    max-width:1180px;margin:0 auto;padding:18px 20px;
+    display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+  }
+  .dom{
+    padding:6px 18px;border-left:2px solid var(--ink);
+  }
+  .dom:first-child{border-left:none;}
+  .dom .pct{font-family:'Fraunces',serif;font-weight:900;font-size:1.7rem;color:var(--orange-deep);}
+  .dom .lbl{font-size:.78rem;font-weight:600;line-height:1.2;}
+  @media(max-width:720px){
+    .domains-inner{grid-template-columns:repeat(2,1fr);gap:10px 0;}
+    .dom:nth-child(3){border-left:none;}
+  }
+
+  /* ---------- NAV ---------- */
+  nav.toc{
+    position:sticky;top:0;z-index:50;
+    background:rgba(244,241,234,.94);
+    backdrop-filter:blur(8px);
+    border-bottom:2px solid var(--ink);
+  }
+  .toc-inner{
+    max-width:1180px;margin:0 auto;padding:11px 20px;
+    display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+  }
+  .toc-inner .mark{
+    font-family:'Spline Sans Mono',monospace;font-weight:600;
+    font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;
+    margin-right:6px;color:var(--ink);opacity:.55;
+  }
+  nav.toc a{
+    font-family:'Spline Sans Mono',monospace;
+    font-size:.74rem;font-weight:500;
+    text-decoration:none;color:var(--ink);
+    padding:5px 11px;border:1.5px solid var(--ink);border-radius:2px;
+    transition:.15s;white-space:nowrap;
+  }
+  nav.toc a:hover{background:var(--ink);color:var(--paper);}
+
+  /* ---------- SECTION ---------- */
+  section{padding:64px 0 8px;}
+  .sec-head{display:flex;align-items:baseline;gap:18px;margin-bottom:34px;}
+  .sec-num{
+    font-family:'Spline Sans Mono',monospace;font-size:.85rem;font-weight:600;
+    color:var(--paper);background:var(--ink);
+    padding:4px 9px;border-radius:2px;letter-spacing:.05em;
+    flex-shrink:0;align-self:flex-start;margin-top:8px;
+  }
+  .sec-head h2{
+    font-family:'Fraunces',serif;font-weight:900;
+    font-size:clamp(1.8rem,4vw,3rem);line-height:1;letter-spacing:-.02em;
+  }
+  .sec-head .tagline{
+    font-size:.92rem;color:#4a4a44;margin-top:6px;font-weight:500;
+  }
+  .accent-orange .sec-num{background:var(--orange-deep);}
+  .accent-teal .sec-num{background:var(--teal-deep);}
+  .accent-violet .sec-num{background:var(--violet);}
+  .accent-rose .sec-num{background:var(--rose);}
+  .accent-gold .sec-num{background:var(--gold);}
+
+  /* ---------- SERVICE CARD ---------- */
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;}
+  @media(max-width:860px){.grid{grid-template-columns:1fr;}}
+  .card{
+    background:#fffdf8;
+    border:2px solid var(--ink);
+    border-radius:4px;
+    padding:22px 22px 20px;
+    position:relative;
+    box-shadow:5px 5px 0 var(--ink);
+    transition:transform .15s,box-shadow .15s;
+  }
+  .card:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink);}
+  .card.full{grid-column:1/-1;}
+  .svc-top{display:flex;align-items:center;gap:11px;margin-bottom:4px;}
+  .svc-icon{
+    width:38px;height:38px;border-radius:3px;flex-shrink:0;
+    display:grid;place-items:center;
+    font-family:'Spline Sans Mono',monospace;font-weight:600;font-size:.82rem;
+    color:#fff;letter-spacing:-.02em;border:2px solid var(--ink);
+  }
+  .svc-name{font-family:'Archivo',sans-serif;font-weight:800;font-size:1.22rem;line-height:1.05;}
+  .svc-cat{font-family:'Spline Sans Mono',monospace;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:#7a7a72;font-weight:500;}
+  .svc-desc{font-size:.92rem;color:#33332e;margin:10px 0 12px;}
+  ul.pts{list-style:none;display:flex;flex-direction:column;gap:7px;}
+  ul.pts li{
+    font-size:.875rem;padding-left:20px;position:relative;line-height:1.4;color:#1c1c18;
+  }
+  ul.pts li::before{
+    content:"▸";position:absolute;left:0;top:0;color:var(--orange-deep);font-weight:700;
+  }
+  ul.pts li b{font-weight:700;}
+  .tag-exam{
+    margin-top:13px;font-family:'Spline Sans Mono',monospace;
+    font-size:.72rem;background:#fff3e6;border:1.5px solid var(--orange-deep);
+    color:var(--orange-deep);padding:7px 10px;border-radius:3px;line-height:1.4;font-weight:500;
+  }
+  .tag-exam b{color:var(--ink);}
+
+  /* color tokens for icons */
+  .ic-compute{background:var(--orange-deep);}
+  .ic-storage{background:var(--teal-deep);}
+  .ic-db{background:var(--violet);}
+  .ic-net{background:var(--rose);}
+  .ic-sec{background:#2d6a4f;}
+  .ic-int{background:var(--gold);}
+  .ic-ops{background:#3a3a5c;}
+
+  /* ---------- VERSUS BLOCKS ---------- */
+  .versus{
+    background:var(--ink);color:var(--paper);
+    border-radius:4px;padding:24px;margin-top:22px;
+    box-shadow:5px 5px 0 rgba(255,106,26,.35);
+  }
+  .versus h3{
+    font-family:'Spline Sans Mono',monospace;font-size:.8rem;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--orange);margin-bottom:16px;font-weight:600;
+    display:flex;align-items:center;gap:10px;
+  }
+  .versus h3::before{content:"⚔";font-size:1rem;}
+  .vs-row{
+    display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch;
+    margin-bottom:14px;
+  }
+  .vs-row:last-child{margin-bottom:0;}
+  .vs-card{
+    background:rgba(244,241,234,.06);border:1px solid rgba(244,241,234,.18);
+    border-radius:3px;padding:13px 15px;
+  }
+  .vs-card .vh{font-weight:800;font-size:.98rem;margin-bottom:5px;color:#fff;}
+  .vs-card .vt{font-size:.82rem;color:rgba(244,241,234,.78);line-height:1.4;}
+  .vs-mid{
+    display:grid;place-items:center;font-family:'Spline Sans Mono',monospace;
+    font-weight:700;font-size:.8rem;color:var(--orange);
+    border:1px dashed rgba(255,106,26,.4);border-radius:50%;
+    width:44px;height:44px;align-self:center;
+  }
+  @media(max-width:640px){
+    .vs-row{grid-template-columns:1fr;}
+    .vs-mid{width:auto;height:auto;border-radius:3px;padding:4px 12px;justify-self:start;}
+  }
+
+  /* ---------- DECISION CALLOUT ---------- */
+  .decide{
+    border-left:5px solid var(--teal-deep);
+    background:#e8f3f0;
+    padding:14px 18px;border-radius:0 4px 4px 0;margin-top:18px;
+  }
+  .decide .dh{
+    font-family:'Spline Sans Mono',monospace;font-size:.74rem;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--teal-deep);font-weight:600;margin-bottom:7px;
+  }
+  .decide p{font-size:.88rem;color:#1c2c28;line-height:1.5;}
+  .decide p b{color:var(--teal-deep);}
+  .decide + .decide{margin-top:10px;}
+
+  /* ---------- INTRO STRIP per section ---------- */
+  .intro{
+    font-size:1rem;color:#3a3a34;max-width:760px;margin-bottom:26px;
+    border-left:3px solid var(--ink);padding-left:16px;font-weight:500;
+  }
+
+  /* ---------- TABLE ---------- */
+  .tablewrap{overflow-x:auto;margin-top:18px;border:2px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);}
+  table{border-collapse:collapse;width:100%;min-width:560px;background:#fffdf8;font-size:.85rem;}
+  thead{background:var(--ink);color:var(--paper);}
+  th,td{padding:11px 14px;text-align:left;border-bottom:1px solid rgba(10,14,15,.12);vertical-align:top;}
+  th{font-family:'Spline Sans Mono',monospace;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;font-weight:600;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:nth-child(even){background:#f6f2e9;}
+  td b{font-weight:700;color:var(--ink);}
+  td.svc{font-weight:700;white-space:nowrap;color:var(--violet);}
+
+  /* ---------- KEYWORD MAP ---------- */
+  .kw-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px;}
+  @media(max-width:760px){.kw-grid{grid-template-columns:1fr;}}
+  .kw{
+    background:#fffdf8;border:2px solid var(--ink);border-radius:4px;
+    padding:13px 16px;box-shadow:3px 3px 0 var(--ink);
+  }
+  .kw .trigger{font-family:'Spline Sans Mono',monospace;font-size:.8rem;color:var(--rose);font-weight:600;}
+  .kw .arrow{color:#999;margin:0 6px;}
+  .kw .answer{font-weight:700;font-size:.92rem;}
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    background:var(--ink);color:rgba(244,241,234,.7);
+    margin-top:70px;border-top:3px solid var(--orange-deep);
+  }
+  .foot-inner{max-width:1180px;margin:0 auto;padding:36px 20px;}
+  footer .fbig{font-family:'Fraunces',serif;font-weight:900;font-size:1.6rem;color:var(--paper);margin-bottom:8px;}
+  footer p{font-size:.85rem;max-width:640px;line-height:1.6;}
+  footer .disc{font-family:'Spline Sans Mono',monospace;font-size:.7rem;margin-top:18px;opacity:.55;letter-spacing:.04em;}
+
+  /* anchor offset for sticky nav */
+  section[id]{scroll-margin-top:62px;}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="kicker">AWS Certified Solutions Architect — Associate</div>
+    <h1>SAA-C03<br><em>por serviço.</em></h1>
+    <p class="sub">Resumo de cada serviço com seus pontos-chave, os serviços que competem entre si, e o critério prático de <em>quando usar um ou outro</em> — focado no que cai na prova.</p>
+    <div class="hero-meta">
+      <span><b>65</b> questões</span>
+      <span><b>130</b> min</span>
+      <span>Aprovação <b>720</b>/1000</span>
+      <span>Múltipla escolha + resposta múltipla</span>
+    </div>
+  </div>
+</header>
+
+<div class="domains">
+  <div class="domains-inner">
+    <div class="dom"><div class="pct">30%</div><div class="lbl">Arquiteturas seguras</div></div>
+    <div class="dom"><div class="pct">26%</div><div class="lbl">Resilientes &amp; HA</div></div>
+    <div class="dom"><div class="pct">24%</div><div class="lbl">Alto desempenho</div></div>
+    <div class="dom"><div class="pct">20%</div><div class="lbl">Custo otimizado</div></div>
+  </div>
+</div>
+
+<nav class="toc">
+  <div class="toc-inner">
+    <span class="mark">Ir para</span>
+    <a href="#compute">Compute</a>
+    <a href="#storage">Storage</a>
+    <a href="#database">Database</a>
+    <a href="#network">Rede &amp; CDN</a>
+    <a href="#integration">Integração</a>
+    <a href="#security">Segurança</a>
+    <a href="#ops">Monitoramento</a>
+    <a href="#keywords">Palavras-gatilho</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<!-- ============ COMPUTE ============ -->
+<section id="compute" class="accent-orange">
+  <div class="sec-head">
+    <span class="sec-num">01</span>
+    <div>
+      <h2>Compute</h2>
+      <div class="tagline">Onde o código roda — de servidores cheios a funções sem servidor</div>
+    </div>
+  </div>
+  <p class="intro">O eixo da decisão é quanto controle você quer versus quanto gerenciamento quer evitar. Quanto mais à direita (EC2 → containers → Lambda), menos infraestrutura você administra e mais paga por uso real.</p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-compute">EC2</div><div><div class="svc-name">EC2</div><div class="svc-cat">Servidor virtual</div></div></div>
+      <p class="svc-desc">VM completa com controle total de SO, rede e disco. A base de quase tudo.</p>
+      <ul class="pts">
+        <li>Famílias: <b>T</b> (burstable), <b>M</b> (geral), <b>C</b> (CPU), <b>R/X</b> (memória), <b>P/G</b> (GPU), <b>I</b> (I/O).</li>
+        <li>Modelos de preço: <b>On-Demand</b>, <b>Reserved/Savings Plans</b> (1–3 anos), <b>Spot</b> (até 90% off, pode ser interrompido), <b>Dedicated Host</b> (licença BYOL/compliance).</li>
+        <li>Placement groups: <b>cluster</b> (baixa latência), <b>spread</b> (HW separado), <b>partition</b> (big data).</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> Spot para cargas tolerantes a falha/stateless e batch. Dedicated Host quando a questão cita "licença por socket" ou "regulatório".</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-compute">λ</div><div><div class="svc-name">Lambda</div><div class="svc-cat">Serverless · função</div></div></div>
+      <p class="svc-desc">Roda código por evento, sem gerenciar servidor. Paga por invocação + duração.</p>
+      <ul class="pts">
+        <li>Limite de <b>15 min</b> por execução; até <b>10 GB</b> RAM; storage temporário em <b>/tmp</b>.</li>
+        <li>Escala automática e quase instantânea; <b>cold start</b> mitigado por Provisioned Concurrency.</li>
+        <li>Gatilhos: API Gateway, S3, DynamoDB Streams, SQS, EventBridge, etc.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "event-driven", "sem servidor", "paga só pelo uso", tarefas curtas → Lambda. Se passar de 15 min → Fargate/ECS.</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-compute">ECS</div><div><div class="svc-name">ECS / Fargate</div><div class="svc-cat">Containers</div></div></div>
+      <p class="svc-desc">Orquestra contêineres Docker. ECS é o orquestrador AWS; Fargate é o modo sem servidor.</p>
+      <ul class="pts">
+        <li><b>EC2 launch type</b>: você gerencia as instâncias (mais barato em escala constante).</li>
+        <li><b>Fargate launch type</b>: sem servidor, paga por vCPU/RAM da task.</li>
+        <li>Integra com ALB, IAM roles por task e CloudWatch.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> quer containers sem gerenciar nós → Fargate. Já usa Docker e quer simplicidade AWS-native → ECS.</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-compute">EKS</div><div><div class="svc-name">EKS</div><div class="svc-cat">Kubernetes gerenciado</div></div></div>
+      <p class="svc-desc">Kubernetes gerenciado pela AWS. Para quem já investiu no ecossistema K8s.</p>
+      <ul class="pts">
+        <li>Compatível com ferramentas/manifests K8s padrão (portabilidade multi-cloud).</li>
+        <li>Roda sobre EC2 ou Fargate.</li>
+        <li>Mais complexo que ECS — escolha por necessidade de K8s, não por padrão.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> a palavra "Kubernetes" ou "portável entre clouds" aponta para EKS.</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-compute">EB</div><div><div class="svc-name">Elastic Beanstalk</div><div class="svc-cat">PaaS</div></div></div>
+      <p class="svc-desc">Sobe app (Java, .NET, Node, Python…) e a AWS provisiona EC2, ELB, Auto Scaling por baixo.</p>
+      <ul class="pts">
+        <li>Você ainda enxerga os recursos criados, mas não os gerencia manualmente.</li>
+        <li>Ideal para devs que querem fazer deploy sem virar especialista em infra.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "deploy rápido de aplicação web sem gerenciar infra, mas mantendo controle" → Beanstalk.</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-compute">ASG</div><div><div class="svc-name">Auto Scaling Group</div><div class="svc-cat">Elasticidade</div></div></div>
+      <p class="svc-desc">Adiciona/remove instâncias EC2 conforme demanda, mantendo min/desired/max.</p>
+      <ul class="pts">
+        <li>Políticas: <b>target tracking</b> (ex.: CPU 60%), <b>step</b>, <b>scheduled</b>, <b>predictive</b>.</li>
+        <li>Distribui por múltiplas AZs → base de alta disponibilidade.</li>
+        <li>Health checks substituem instâncias doentes automaticamente.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "escalar automaticamente" + EC2 + HA quase sempre = ASG + ELB em múltiplas AZs.</div>
+    </div>
+  </div>
+
+  <div class="versus">
+    <h3>Quando usar um ou outro</h3>
+    <div class="vs-row">
+      <div class="vs-card"><div class="vh">Lambda</div><div class="vt">Eventos curtos (&lt;15min), tráfego esporádico, custo zero quando ocioso.</div></div>
+      <div class="vs-mid">vs</div>
+      <div class="vs-card"><div class="vh">Fargate / ECS</div><div class="vt">Processos longos, contêineres existentes, controle de runtime.</div></div>
+    </div>
+    <div class="vs-row">
+      <div class="vs-card"><div class="vh">ECS</div><div class="vt">Orquestração simples, AWS-native, menos overhead.</div></div>
+      <div class="vs-mid">vs</div>
+      <div class="vs-card"><div class="vh">EKS</div><div class="vt">Já usa Kubernetes ou precisa de portabilidade entre nuvens.</div></div>
+    </div>
+    <div class="vs-row">
+      <div class="vs-card"><div class="vh">Beanstalk</div><div class="vt">Time quer deploy de app, mas precisa ver/ajustar a infra.</div></div>
+      <div class="vs-mid">vs</div>
+      <div class="vs-card"><div class="vh">Lambda</div><div class="vt">Quer abstração total e arquitetura por eventos.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STORAGE ============ -->
+<section id="storage" class="accent-teal">
+  <div class="sec-head">
+    <span class="sec-num">02</span>
+    <div>
+      <h2>Storage</h2>
+      <div class="tagline">Objetos, blocos e arquivos — e qual classe escolher</div>
+    </div>
+  </div>
+  <p class="intro">Três naturezas distintas: <b>objeto</b> (S3, internet-scale), <b>bloco</b> (EBS, disco de uma instância) e <b>arquivo</b> (EFS/FSx, compartilhado em rede). Confundir essas naturezas é o erro mais comum.</p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-storage">S3</div><div><div class="svc-name">S3</div><div class="svc-cat">Object storage</div></div></div>
+      <p class="svc-desc">Armazenamento de objetos virtualmente ilimitado, 11 noves de durabilidade.</p>
+      <ul class="pts">
+        <li>Classes: <b>Standard</b>, <b>Standard-IA</b>, <b>One Zone-IA</b>, <b>Intelligent-Tiering</b>, <b>Glacier Instant/Flexible/Deep Archive</b>.</li>
+        <li><b>Lifecycle policies</b> movem objetos entre classes automaticamente.</li>
+        <li>Segurança: bucket policy, IAM, ACL, <b>Block Public Access</b>, criptografia SSE-S3/SSE-KMS.</li>
+        <li>Recursos: versioning, replication (CRR/SRR), Object Lock (WORM), Transfer Acceleration.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> Intelligent-Tiering quando o padrão de acesso é "desconhecido/variável". One Zone-IA quando "dados recriáveis e custo importa".</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-storage">EBS</div><div><div class="svc-name">EBS</div><div class="svc-cat">Block storage</div></div></div>
+      <p class="svc-desc">Volume de bloco anexado a <b>uma</b> EC2 (como um HD). Persiste após desligar a instância.</p>
+      <ul class="pts">
+        <li>Tipos: <b>gp3/gp2</b> (SSD geral), <b>io1/io2</b> (SSD alta IOPS), <b>st1</b> (HDD throughput), <b>sc1</b> (HDD frio).</li>
+        <li>Preso a <b>uma AZ</b>; snapshots vão para o S3 e permitem recriar em outra AZ.</li>
+        <li><b>Multi-Attach</b> (io1/io2) permite anexar a poucas instâncias na mesma AZ.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "banco precisa de IOPS provisionadas e consistentes" → io2. "Disco de boot/uso geral barato" → gp3.</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-storage">EFS</div><div><div class="svc-name">EFS</div><div class="svc-cat">File · NFS Linux</div></div></div>
+      <p class="svc-desc">Sistema de arquivos NFS compartilhado por <b>muitas</b> EC2 ao mesmo tempo, multi-AZ.</p>
+      <ul class="pts">
+        <li>Elástico: cresce/encolhe sozinho, paga pelo que usa.</li>
+        <li>Apenas <b>Linux</b>; classes Standard e IA com lifecycle.</li>
+        <li>Acesso simultâneo de milhares de clientes.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "vários servidores Linux compartilhando os mesmos arquivos" = EFS (EBS não compartilha entre AZs).</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-storage">FSx</div><div><div class="svc-name">FSx</div><div class="svc-cat">File · especializado</div></div></div>
+      <p class="svc-desc">Sistemas de arquivo gerenciados de terceiros para casos específicos.</p>
+      <ul class="pts">
+        <li><b>FSx for Windows</b>: SMB, Active Directory — apps Windows.</li>
+        <li><b>FSx for Lustre</b>: HPC, ML, alto throughput, integra com S3.</li>
+        <li>Também NetApp ONTAP e OpenZFS.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "Windows/SMB" → FSx for Windows. "HPC/computação de alto desempenho" → FSx for Lustre.</div>
+    </div>
+
+    <div class="card full">
+      <div class="svc-top"><div class="svc-icon ic-storage">SG</div><div><div class="svc-name">Storage Gateway</div><div class="svc-cat">Híbrido on-premises ↔ AWS</div></div></div>
+      <p class="svc-desc">Ponte entre datacenter local e armazenamento na AWS, com cache local.</p>
+      <ul class="pts">
+        <li><b>File Gateway</b> (NFS/SMB → S3), <b>Volume Gateway</b> (iSCSI → EBS snapshots), <b>Tape Gateway</b> (substitui fitas físicas → Glacier).</li>
+        <li>Usado em migração gradual e backup híbrido.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> qualquer cenário "on-premises quer estender/migrar storage para a nuvem mantendo acesso local" → Storage Gateway.</div>
+    </div>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Critério</th><th>S3</th><th>EBS</th><th>EFS</th></tr></thead>
+      <tbody>
+        <tr><td><b>Tipo</b></td><td>Objeto</td><td>Bloco</td><td>Arquivo (NFS)</td></tr>
+        <tr><td><b>Acesso</b></td><td>HTTP/API, global</td><td>1 instância (mesma AZ)</td><td>Muitas instâncias, multi-AZ</td></tr>
+        <tr><td><b>Escala</b></td><td>Ilimitada</td><td>Definida (até 64 TiB)</td><td>Elástica automática</td></tr>
+        <tr><td><b>Caso típico</b></td><td>Sites, backup, data lake</td><td>Disco de VM, BD</td><td>CMS, home dirs, dados compartilhados</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ DATABASE ============ -->
+<section id="database" class="accent-violet">
+  <div class="sec-head">
+    <span class="sec-num">03</span>
+    <div>
+      <h2>Banco de dados</h2>
+      <div class="tagline">Relacional, NoSQL, cache e analytics</div>
+    </div>
+  </div>
+  <p class="intro">A primeira pergunta é sempre: o dado é <b>relacional</b> (joins, transações) ou não? Depois: precisa de escala extrema e baixa latência fixa (DynamoDB) ou de SQL tradicional (RDS/Aurora)?</p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-db">RDS</div><div><div class="svc-name">RDS</div><div class="svc-cat">Relacional gerenciado</div></div></div>
+      <p class="svc-desc">MySQL, PostgreSQL, MariaDB, Oracle, SQL Server gerenciados (patches, backup, failover).</p>
+      <ul class="pts">
+        <li><b>Multi-AZ</b> = alta disponibilidade (standby síncrono, failover automático). Não escala leitura.</li>
+        <li><b>Read Replicas</b> = escala de leitura (assíncrono); podem ser cross-region.</li>
+        <li>Backups automáticos + snapshots manuais; criptografia com KMS.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> Multi-AZ → disponibilidade/DR. Read Replica → desempenho de leitura. Não confunda os dois!</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-db">AUR</div><div><div class="svc-name">Aurora</div><div class="svc-cat">Relacional cloud-native</div></div></div>
+      <p class="svc-desc">Compatível com MySQL/PostgreSQL, até 5x mais rápido, storage auto-escalável.</p>
+      <ul class="pts">
+        <li>6 cópias dos dados em 3 AZs; até <b>15 read replicas</b>.</li>
+        <li><b>Aurora Serverless</b> escala capacidade automaticamente (cargas intermitentes).</li>
+        <li><b>Global Database</b>: replicação cross-region &lt;1s para DR.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "compatível com MySQL/Postgres mas com mais performance e HA" → Aurora. Carga imprevisível → Aurora Serverless.</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-db">DDB</div><div><div class="svc-name">DynamoDB</div><div class="svc-cat">NoSQL key-value</div></div></div>
+      <p class="svc-desc">NoSQL serverless, latência de milissegundos em qualquer escala.</p>
+      <ul class="pts">
+        <li>Sem servidor; capacidade <b>On-Demand</b> ou <b>Provisioned</b> (com auto scaling).</li>
+        <li><b>DAX</b> = cache em memória (microssegundos). <b>Streams</b> = gatilho de mudanças.</li>
+        <li><b>Global Tables</b> = multi-região ativo-ativo.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "serverless", "milissegundos em escala massiva", "esquema flexível" → DynamoDB. Cache de leitura extrema → DAX.</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-db">EC</div><div><div class="svc-name">ElastiCache</div><div class="svc-cat">Cache in-memory</div></div></div>
+      <p class="svc-desc">Redis ou Memcached gerenciados — tira carga do banco e acelera leitura.</p>
+      <ul class="pts">
+        <li><b>Redis</b>: persistência, replicação, HA, pub/sub, estruturas ricas.</li>
+        <li><b>Memcached</b>: simples, multi-thread, sem persistência.</li>
+        <li>Usos: session store, leaderboard, cache de queries.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "reduzir latência/carga de leitura do BD" → ElastiCache. Precisa de HA/persistência → Redis; só cache simples → Memcached.</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-db">RS</div><div><div class="svc-name">Redshift</div><div class="svc-cat">Data warehouse · OLAP</div></div></div>
+      <p class="svc-desc">Análise de petabytes com SQL — colunar, para BI e relatórios.</p>
+      <ul class="pts">
+        <li>Otimizado para <b>OLAP</b> (agregações), não para transações.</li>
+        <li><b>Redshift Spectrum</b> consulta direto no S3.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "data warehouse", "análise/BI de grandes volumes", "SQL analítico" → Redshift.</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-db">+</div><div><div class="svc-name">Especializados</div><div class="svc-cat">Casos de nicho</div></div></div>
+      <p class="svc-desc">Bancos para modelos de dados específicos.</p>
+      <ul class="pts">
+        <li><b>Neptune</b>: grafos (redes sociais, fraude, recomendação).</li>
+        <li><b>DocumentDB</b>: compatível com MongoDB.</li>
+        <li><b>Timestream</b>: séries temporais (IoT). <b>QLDB</b>: ledger imutável.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "grafo/relacionamentos" → Neptune; "MongoDB" → DocumentDB; "série temporal/IoT" → Timestream.</div>
+    </div>
+  </div>
+
+  <div class="versus">
+    <h3>Quando usar um ou outro</h3>
+    <div class="vs-row">
+      <div class="vs-card"><div class="vh">RDS / Aurora</div><div class="vt">Dados relacionais, joins, transações ACID, SQL tradicional.</div></div>
+      <div class="vs-mid">vs</div>
+      <div class="vs-card"><div class="vh">DynamoDB</div><div class="vt">Escala massiva, latência fixa em ms, esquema flexível, serverless.</div></div>
+    </div>
+    <div class="vs-row">
+      <div class="vs-card"><div class="vh">RDS Multi-AZ</div><div class="vt">Objetivo: disponibilidade e failover. Standby não atende leitura.</div></div>
+      <div class="vs-mid">vs</div>
+      <div class="vs-card"><div class="vh">RDS Read Replica</div><div class="vt">Objetivo: escalar leitura. Réplica assíncrona, pode atrasar.</div></div>
+    </div>
+    <div class="vs-row">
+      <div class="vs-card"><div class="vh">RDS / Aurora (OLTP)</div><div class="vt">Transações operacionais do dia a dia.</div></div>
+      <div class="vs-mid">vs</div>
+      <div class="vs-card"><div class="vh">Redshift (OLAP)</div><div class="vt">Consultas analíticas pesadas sobre histórico.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NETWORK ============ -->
+<section id="network" class="accent-rose">
+  <div class="sec-head">
+    <span class="sec-num">04</span>
+    <div>
+      <h2>Rede, DNS &amp; CDN</h2>
+      <div class="tagline">VPC, balanceadores, distribuição e conexão híbrida</div>
+    </div>
+  </div>
+  <p class="intro">A VPC é o seu datacenter virtual. Em volta dela giram balanceadores (distribuir tráfego), Route 53 (DNS), CloudFront (cache de borda) e as opções de conexão com o mundo externo / on-premises.</p>
+
+  <div class="grid">
+    <div class="card full">
+      <div class="svc-top"><div class="svc-icon ic-net">VPC</div><div><div class="svc-name">VPC &amp; componentes</div><div class="svc-cat">Rede isolada</div></div></div>
+      <p class="svc-desc">Rede virtual privada onde os recursos vivem. Sub-redes públicas/privadas em AZs.</p>
+      <ul class="pts">
+        <li><b>Security Group</b>: firewall <b>stateful</b> da instância (só regras allow).</li>
+        <li><b>NACL</b>: firewall <b>stateless</b> da sub-rede (allow + deny, ordenado).</li>
+        <li><b>IGW</b> (internet), <b>NAT Gateway</b> (saída de sub-rede privada), <b>VPC Endpoints</b> (acesso privado a S3/DynamoDB e demais serviços sem internet).</li>
+        <li><b>VPC Peering</b> (1:1, não transitivo) e <b>Transit Gateway</b> (hub central de muitas VPCs).</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "acessar S3 sem passar pela internet" → Gateway Endpoint. "conectar dezenas de VPCs" → Transit Gateway. SG é stateful; NACL é stateless.</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-net">ELB</div><div><div class="svc-name">Elastic Load Balancing</div><div class="svc-cat">Distribuição de tráfego</div></div></div>
+      <p class="svc-desc">Distribui requisições entre alvos em várias AZs, com health checks.</p>
+      <ul class="pts">
+        <li><b>ALB</b> (camada 7, HTTP/S): roteamento por path/host, WebSocket, containers.</li>
+        <li><b>NLB</b> (camada 4, TCP/UDP): ultra performance, IP estático, baixíssima latência.</li>
+        <li><b>GWLB</b>: appliances de segurança de terceiros.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "roteamento HTTP por URL/host" → ALB. "milhões de req, IP fixo, TCP, latência mínima" → NLB.</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-net">R53</div><div><div class="svc-name">Route 53</div><div class="svc-cat">DNS gerenciado</div></div></div>
+      <p class="svc-desc">DNS com health checks e políticas de roteamento inteligentes.</p>
+      <ul class="pts">
+        <li>Políticas: <b>Simple</b>, <b>Weighted</b>, <b>Latency</b>, <b>Failover</b>, <b>Geolocation</b>, <b>Geoproximity</b>, <b>Multivalue</b>.</li>
+        <li><b>Alias record</b> aponta gratuitamente para recursos AWS (ELB, CloudFront, S3).</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "rotear por região mais próxima" → Latency. "ativo/passivo com DR" → Failover. "% de tráfego / canary" → Weighted.</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-net">CF</div><div><div class="svc-name">CloudFront</div><div class="svc-cat">CDN de borda</div></div></div>
+      <p class="svc-desc">Rede de cache global que serve conteúdo perto do usuário, reduzindo latência.</p>
+      <ul class="pts">
+        <li>Origens: S3, ALB, EC2 ou qualquer HTTP.</li>
+        <li>Integra <b>WAF</b>, <b>Shield</b>, HTTPS/TLS e <b>OAC</b> para proteger origem S3.</li>
+        <li>Lambda@Edge / CloudFront Functions para lógica na borda.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "entregar conteúdo estático/global com baixa latência" ou "proteger contra DDoS na borda" → CloudFront (+ WAF/Shield).</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-net">GA</div><div><div class="svc-name">Global Accelerator</div><div class="svc-cat">Aceleração de rede</div></div></div>
+      <p class="svc-desc">Usa a rede backbone da AWS e 2 IPs anycast para acelerar tráfego TCP/UDP global.</p>
+      <ul class="pts">
+        <li>Para <b>aplicações</b> (não cache de conteúdo), melhora latência e failover regional.</li>
+        <li>Ideal para jogos, VoIP, APIs globais.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> CloudFront = conteúdo cacheável (HTTP). Global Accelerator = tráfego de aplicação (TCP/UDP, IP fixo, não-cacheável).</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-net">DX</div><div><div class="svc-name">Direct Connect / VPN</div><div class="svc-cat">Conexão híbrida</div></div></div>
+      <p class="svc-desc">Liga o datacenter on-premises à AWS.</p>
+      <ul class="pts">
+        <li><b>Site-to-Site VPN</b>: rápida de configurar, trafega pela internet (criptografada).</li>
+        <li><b>Direct Connect</b>: link físico dedicado — consistente, baixa latência, sem internet (leva semanas para provisionar).</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "conexão consistente/dedicada/alta banda" → Direct Connect. "rápido/barato/temporário" → VPN. DR de DX → VPN como backup.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INTEGRATION ============ -->
+<section id="integration" class="accent-gold">
+  <div class="sec-head">
+    <span class="sec-num">05</span>
+    <div>
+      <h2>Integração &amp; mensageria</h2>
+      <div class="tagline">Desacoplar componentes para resiliência e escala</div>
+    </div>
+  </div>
+  <p class="intro">O princípio de arquitetura resiliente: componentes não falam direto entre si, falam por uma fila ou tópico. Se um cai, a mensagem espera — nada se perde.</p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-int">SQS</div><div><div class="svc-name">SQS</div><div class="svc-cat">Fila de mensagens</div></div></div>
+      <p class="svc-desc">Fila gerenciada: um produtor enfileira, um consumidor processa (pull).</p>
+      <ul class="pts">
+        <li><b>Standard</b>: throughput ilimitado, ordem "best-effort", possível duplicar.</li>
+        <li><b>FIFO</b>: ordem garantida e exactly-once (throughput menor).</li>
+        <li><b>DLQ</b> isola mensagens que falham repetidamente; visibility timeout evita reprocesso.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "desacoplar produtor/consumidor", "absorver picos", "processar quando puder" → SQS. Ordem estrita → FIFO.</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-int">SNS</div><div><div class="svc-name">SNS</div><div class="svc-cat">Pub/Sub · notificações</div></div></div>
+      <p class="svc-desc">Publica uma mensagem e entrega a <b>vários</b> assinantes (push): SQS, Lambda, e-mail, HTTP, SMS.</p>
+      <ul class="pts">
+        <li>Padrão <b>fan-out</b>: SNS → várias filas SQS de uma vez.</li>
+        <li>Também FIFO; filtragem por atributos de mensagem.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "uma mensagem para vários destinos" / "notificar múltiplos sistemas" → SNS. SNS + SQS = fan-out clássico.</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-int">EB</div><div><div class="svc-name">EventBridge</div><div class="svc-cat">Event bus</div></div></div>
+      <p class="svc-desc">Barramento de eventos que roteia por regras, integra SaaS e tem schema registry.</p>
+      <ul class="pts">
+        <li>Mais rico que SNS para roteamento e integração de terceiros.</li>
+        <li><b>Scheduler</b> substitui cron (tarefas agendadas).</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "rotear eventos com filtros complexos", "integrar SaaS", "agendar tarefas" → EventBridge.</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-int">SF</div><div><div class="svc-name">Step Functions</div><div class="svc-cat">Orquestração</div></div></div>
+      <p class="svc-desc">Coordena múltiplas Lambdas/serviços em um fluxo de trabalho visual com estados.</p>
+      <ul class="pts">
+        <li>Controla sequência, paralelismo, retries e tratamento de erro.</li>
+        <li>Para processos de negócio com várias etapas.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "orquestrar várias funções/etapas com lógica e retry" → Step Functions (não tente encadear Lambdas na mão).</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-int">API</div><div><div class="svc-name">API Gateway</div><div class="svc-cat">Front-door de APIs</div></div></div>
+      <p class="svc-desc">Cria, publica e protege APIs REST/HTTP/WebSocket gerenciadas.</p>
+      <ul class="pts">
+        <li>Throttling, autorização (IAM, Cognito, Lambda authorizer), cache, versionamento.</li>
+        <li>Casa naturalmente com Lambda em arquitetura serverless.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "expor API serverless segura e escalável" → API Gateway + Lambda.</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-int">KIN</div><div><div class="svc-name">Kinesis</div><div class="svc-cat">Streaming de dados</div></div></div>
+      <p class="svc-desc">Ingestão de dados em tempo real e alto volume (logs, cliques, IoT, telemetria).</p>
+      <ul class="pts">
+        <li><b>Data Streams</b>: streaming em tempo real, múltiplos consumidores, replay.</li>
+        <li><b>Firehose</b>: entrega quase em tempo real direto a S3/Redshift/OpenSearch.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "streaming em tempo real / analytics de fluxo / replay" → Kinesis. Carregar stream em destino sem código → Firehose. (SQS é fila, não streaming.)</div>
+    </div>
+  </div>
+
+  <div class="versus">
+    <h3>Quando usar um ou outro</h3>
+    <div class="vs-row">
+      <div class="vs-card"><div class="vh">SQS</div><div class="vt">1 mensagem → 1 consumidor (pull). Desacopla e absorve picos.</div></div>
+      <div class="vs-mid">vs</div>
+      <div class="vs-card"><div class="vh">SNS</div><div class="vt">1 mensagem → N assinantes (push). Notificação/fan-out.</div></div>
+    </div>
+    <div class="vs-row">
+      <div class="vs-card"><div class="vh">SQS / SNS</div><div class="vt">Mensagens discretas, consumidas e apagadas.</div></div>
+      <div class="vs-mid">vs</div>
+      <div class="vs-card"><div class="vh">Kinesis</div><div class="vt">Fluxo contínuo, ordenado, com replay e múltiplos leitores.</div></div>
+    </div>
+    <div class="vs-row">
+      <div class="vs-card"><div class="vh">SNS</div><div class="vt">Pub/sub simples e barato.</div></div>
+      <div class="vs-mid">vs</div>
+      <div class="vs-card"><div class="vh">EventBridge</div><div class="vt">Roteamento por regras ricas, SaaS e agendamento.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECURITY ============ -->
+<section id="security" class="accent-teal">
+  <div class="sec-head">
+    <span class="sec-num">06</span>
+    <div>
+      <h2>Segurança &amp; identidade</h2>
+      <div class="tagline">O domínio de maior peso na prova (30%)</div>
+    </div>
+  </div>
+  <p class="intro">Tudo gira em torno de IAM (quem pode o quê), criptografia (KMS) e proteção de perímetro (WAF, Shield). Princípio recorrente: <b>menor privilégio</b> e <b>roles em vez de chaves fixas</b>.</p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-sec">IAM</div><div><div class="svc-name">IAM</div><div class="svc-cat">Identidade &amp; acesso</div></div></div>
+      <p class="svc-desc">Controla autenticação e autorização: usuários, grupos, roles e políticas JSON.</p>
+      <ul class="pts">
+        <li><b>Roles</b> dão permissões temporárias a serviços (EC2, Lambda) — nunca grave chaves no código.</li>
+        <li>Políticas seguem <b>menor privilégio</b>; deny explícito sempre vence.</li>
+        <li><b>IAM Identity Center</b> (SSO) e <b>federação</b> para acesso corporativo.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "EC2/Lambda precisa acessar S3" → IAM Role (não access keys). "acesso entre contas" → role com trust policy.</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-sec">KMS</div><div><div class="svc-name">KMS</div><div class="svc-cat">Criptografia de chaves</div></div></div>
+      <p class="svc-desc">Cria e gerencia chaves de criptografia, integrado à maioria dos serviços.</p>
+      <ul class="pts">
+        <li>Chaves gerenciadas pela AWS ou pelo cliente (CMK); rotação automática.</li>
+        <li><b>CloudHSM</b> quando exige módulo dedicado/FIPS 140-2 Nível 3.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "criptografar em repouso com controle de chaves" → KMS. "HSM dedicado/compliance rígido" → CloudHSM.</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-sec">WAF</div><div><div class="svc-name">WAF &amp; Shield</div><div class="svc-cat">Proteção de borda</div></div></div>
+      <p class="svc-desc">WAF filtra ataques de camada 7; Shield protege contra DDoS.</p>
+      <ul class="pts">
+        <li><b>WAF</b>: bloqueia SQLi, XSS, rate limiting, geo-block (no CloudFront/ALB/API GW).</li>
+        <li><b>Shield Standard</b> grátis; <b>Shield Advanced</b> para DDoS L3/L4/L7 e suporte dedicado.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "bloquear SQL injection/XSS/IPs" → WAF. "proteção avançada contra DDoS" → Shield Advanced.</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-sec">SM</div><div><div class="svc-name">Secrets Manager</div><div class="svc-cat">Segredos</div></div></div>
+      <p class="svc-desc">Armazena e <b>rotaciona automaticamente</b> credenciais, chaves de API e senhas de BD.</p>
+      <ul class="pts">
+        <li>Rotação nativa integrada ao RDS.</li>
+        <li>Alternativa mais barata sem rotação: <b>SSM Parameter Store</b> (SecureString).</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "rotação automática de senha de BD" → Secrets Manager. "guardar config/segredo simples e barato" → Parameter Store.</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-sec">COG</div><div><div class="svc-name">Cognito</div><div class="svc-cat">Identidade de app</div></div></div>
+      <p class="svc-desc">Login e cadastro para usuários de aplicações web/mobile.</p>
+      <ul class="pts">
+        <li><b>User Pools</b>: diretório de usuários (login, MFA, social).</li>
+        <li><b>Identity Pools</b>: troca o login por credenciais AWS temporárias.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "autenticar usuários finais de um app" → Cognito (IAM é para acesso à conta AWS, não usuários de app).</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-sec">GD</div><div><div class="svc-name">Detecção &amp; auditoria</div><div class="svc-cat">Governança</div></div></div>
+      <p class="svc-desc">Conjunto de serviços de visibilidade e conformidade.</p>
+      <ul class="pts">
+        <li><b>CloudTrail</b>: audita chamadas de API (quem fez o quê).</li>
+        <li><b>GuardDuty</b>: detecção de ameaças por ML. <b>Inspector</b>: vulnerabilidades.</li>
+        <li><b>Config</b>: conformidade da configuração. <b>Macie</b>: dados sensíveis em S3.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "quem chamou a API/auditoria" → CloudTrail. "detectar atividade maliciosa" → GuardDuty. "achar PII no S3" → Macie.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ OPS / COST ============ -->
+<section id="ops" class="accent-orange">
+  <div class="sec-head">
+    <span class="sec-num">07</span>
+    <div>
+      <h2>Monitoramento, gestão &amp; custo</h2>
+      <div class="tagline">Observar, automatizar, governar contas e controlar gasto</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-ops">CW</div><div><div class="svc-name">CloudWatch</div><div class="svc-cat">Métricas, logs, alarmes</div></div></div>
+      <p class="svc-desc">Coleta métricas e logs, dispara alarmes e aciona ações (ex.: scaling).</p>
+      <ul class="pts">
+        <li>Alarmes → SNS, Auto Scaling ou ações automáticas.</li>
+        <li><b>Logs</b>, <b>Dashboards</b> e <b>Events</b> (hoje EventBridge) para automação.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "monitorar performance / alarme de CPU / centralizar logs" → CloudWatch. Diferente de CloudTrail (auditoria de API).</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-ops">ORG</div><div><div class="svc-name">Organizations</div><div class="svc-cat">Multi-conta</div></div></div>
+      <p class="svc-desc">Gerencia várias contas AWS de forma central, com cobrança consolidada.</p>
+      <ul class="pts">
+        <li><b>SCPs</b> (Service Control Policies) impõem limites máximos de permissão por conta/OU.</li>
+        <li><b>Control Tower</b> automatiza landing zone com boas práticas.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "restringir o que contas podem fazer, de forma central" → SCP. "billing consolidado / governar várias contas" → Organizations.</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-ops">IaC</div><div><div class="svc-name">CloudFormation</div><div class="svc-cat">Infra como código</div></div></div>
+      <p class="svc-desc">Provisiona infra de forma declarativa e repetível por templates (YAML/JSON).</p>
+      <ul class="pts">
+        <li>Stacks versionáveis, reproduzíveis e fáceis de remover por completo.</li>
+        <li>Base de ambientes idênticos (dev/prod) e DR.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "provisionar infra de forma repetível/automatizada" → CloudFormation (IaC nativo).</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-ops">$</div><div><div class="svc-name">Gestão de custo</div><div class="svc-cat">FinOps</div></div></div>
+      <p class="svc-desc">Ferramentas para entender e controlar gasto (domínio de 20% da prova).</p>
+      <ul class="pts">
+        <li><b>Cost Explorer</b>: analisa e prevê gastos. <b>Budgets</b>: alertas de orçamento.</li>
+        <li><b>Savings Plans / Reserved</b> economizam em uso constante; <b>Spot</b> em cargas flexíveis.</li>
+        <li><b>S3 Intelligent-Tiering</b> e lifecycle otimizam armazenamento.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "alertar quando o gasto passar de X" → Budgets. "reduzir custo de carga estável 24/7" → Savings Plans/Reserved.</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-ops">DR</div><div><div class="svc-name">Estratégias de DR</div><div class="svc-cat">Recuperação de desastre</div></div></div>
+      <p class="svc-desc">Trade-off entre custo e tempo de recuperação (RTO/RPO).</p>
+      <ul class="pts">
+        <li><b>Backup &amp; Restore</b> (barato, lento) → <b>Pilot Light</b> → <b>Warm Standby</b> → <b>Multi-Site Active-Active</b> (caro, RTO≈0).</li>
+        <li>RTO = quanto tempo até voltar; RPO = quanto dado posso perder.</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "menor custo e tolera downtime" → Backup &amp; Restore. "RTO/RPO próximos de zero" → Active-Active/Multi-Site.</div>
+    </div>
+
+    <div class="card">
+      <div class="svc-top"><div class="svc-icon ic-ops">MIG</div><div><div class="svc-name">Migração</div><div class="svc-cat">Para a nuvem</div></div></div>
+      <p class="svc-desc">Serviços que movem dados e cargas para a AWS.</p>
+      <ul class="pts">
+        <li><b>DMS</b>: migra bancos (inclusive entre engines com SCT).</li>
+        <li><b>DataSync</b>: transfere arquivos on-prem ↔ AWS. <b>Snowball</b>: petabytes offline (dispositivo físico).</li>
+      </ul>
+      <div class="tag-exam"><b>Na prova:</b> "migrar BD com mínimo downtime" → DMS. "PB de dados com internet ruim" → Snowball. "sincronizar arquivos recorrente" → DataSync.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ KEYWORDS ============ -->
+<section id="keywords" class="accent-rose">
+  <div class="sec-head">
+    <span class="sec-num">08</span>
+    <div>
+      <h2>Palavras-gatilho</h2>
+      <div class="tagline">O atalho mental: leu isto na questão → pense nisto</div>
+    </div>
+  </div>
+  <p class="intro">Boa parte das questões do SAA-C03 se resolve reconhecendo o gatilho. Decore estes pares — eles eliminam alternativas rapidamente.</p>
+
+  <div class="kw-grid">
+    <div class="kw"><span class="trigger">"serverless / paga pelo uso / event-driven"</span><span class="arrow">→</span><span class="answer">Lambda + API Gateway + DynamoDB</span></div>
+    <div class="kw"><span class="trigger">"desacoplar / absorver pico / fila"</span><span class="arrow">→</span><span class="answer">SQS</span></div>
+    <div class="kw"><span class="trigger">"notificar vários sistemas / fan-out"</span><span class="arrow">→</span><span class="answer">SNS (+ SQS)</span></div>
+    <div class="kw"><span class="trigger">"streaming em tempo real / replay"</span><span class="arrow">→</span><span class="answer">Kinesis</span></div>
+    <div class="kw"><span class="trigger">"alta disponibilidade do RDS / failover"</span><span class="arrow">→</span><span class="answer">RDS Multi-AZ</span></div>
+    <div class="kw"><span class="trigger">"escalar leitura do banco"</span><span class="arrow">→</span><span class="answer">Read Replicas / ElastiCache</span></div>
+    <div class="kw"><span class="trigger">"latência de ms em escala massiva / NoSQL"</span><span class="arrow">→</span><span class="answer">DynamoDB</span></div>
+    <div class="kw"><span class="trigger">"data warehouse / BI / analítico"</span><span class="arrow">→</span><span class="answer">Redshift</span></div>
+    <div class="kw"><span class="trigger">"vários Linux compartilhando arquivos"</span><span class="arrow">→</span><span class="answer">EFS</span></div>
+    <div class="kw"><span class="trigger">"Windows / SMB compartilhado"</span><span class="arrow">→</span><span class="answer">FSx for Windows</span></div>
+    <div class="kw"><span class="trigger">"arquivar barato / acesso raro"</span><span class="arrow">→</span><span class="answer">S3 Glacier (Deep Archive)</span></div>
+    <div class="kw"><span class="trigger">"padrão de acesso desconhecido"</span><span class="arrow">→</span><span class="answer">S3 Intelligent-Tiering</span></div>
+    <div class="kw"><span class="trigger">"conteúdo estático global / baixa latência"</span><span class="arrow">→</span><span class="answer">CloudFront</span></div>
+    <div class="kw"><span class="trigger">"acelerar app TCP/UDP / IP fixo global"</span><span class="arrow">→</span><span class="answer">Global Accelerator</span></div>
+    <div class="kw"><span class="trigger">"roteamento HTTP por path/host"</span><span class="arrow">→</span><span class="answer">ALB</span></div>
+    <div class="kw"><span class="trigger">"milhões de conexões / TCP / IP estático"</span><span class="arrow">→</span><span class="answer">NLB</span></div>
+    <div class="kw"><span class="trigger">"link dedicado consistente on-prem"</span><span class="arrow">→</span><span class="answer">Direct Connect</span></div>
+    <div class="kw"><span class="trigger">"acessar S3 sem internet pública"</span><span class="arrow">→</span><span class="answer">VPC Gateway Endpoint</span></div>
+    <div class="kw"><span class="trigger">"EC2/Lambda acessa outro serviço AWS"</span><span class="arrow">→</span><span class="answer">IAM Role</span></div>
+    <div class="kw"><span class="trigger">"rotação automática de senha de BD"</span><span class="arrow">→</span><span class="answer">Secrets Manager</span></div>
+    <div class="kw"><span class="trigger">"bloquear SQLi / XSS / IPs maliciosos"</span><span class="arrow">→</span><span class="answer">WAF</span></div>
+    <div class="kw"><span class="trigger">"quem chamou a API / auditoria"</span><span class="arrow">→</span><span class="answer">CloudTrail</span></div>
+    <div class="kw"><span class="trigger">"detectar ameaça / anomalia"</span><span class="arrow">→</span><span class="answer">GuardDuty</span></div>
+    <div class="kw"><span class="trigger">"restringir contas centralmente"</span><span class="arrow">→</span><span class="answer">SCP (Organizations)</span></div>
+    <div class="kw"><span class="trigger">"PB de dados offline para a nuvem"</span><span class="arrow">→</span><span class="answer">Snowball</span></div>
+    <div class="kw"><span class="trigger">"migrar banco com mínimo downtime"</span><span class="arrow">→</span><span class="answer">DMS</span></div>
+    <div class="kw"><span class="trigger">"cargas tolerantes a falha / batch barato"</span><span class="arrow">→</span><span class="answer">EC2 Spot</span></div>
+    <div class="kw"><span class="trigger">"orquestrar várias etapas com retry"</span><span class="arrow">→</span><span class="answer">Step Functions</span></div>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <div class="foot-inner">
+    <div class="fbig">Bons estudos — e boa prova.</div>
+    <p>Use este guia para revisão rápida: leia a questão, identifique a <b>natureza do problema</b> (compute? armazenamento? desacoplamento? custo?), depois aplique o critério de "quando usar um ou outro". A maioria das pegadinhas explora a confusão entre serviços parecidos cobertos aqui.</p>
+    <p class="disc">Material de estudo independente baseado nos domínios oficiais do exame AWS Certified Solutions Architect – Associate (SAA-C03). Não é material oficial da AWS. Detalhes de limites e preços mudam — confira a documentação da AWS antes da prova.</p>
+  </div>
+</footer>
+
+</body>
+</html>
